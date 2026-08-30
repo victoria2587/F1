@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flashcards</title>
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background-image: url("https://cdn.phototourl.com/free/2026-08-30-1902b7a9-5943-428c-b33a-c1b0094622ae.jpg");
+            background-size: cover;
+            background-position: bottom;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif
+        }
+
+        .card-container {
+            width: 300px;
+            height: 200px;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front,
+        .card-back {
+            position: absolute;
+            width: 430px;
+            height: 200px;
+            left:-70px;
+            backface-visibility: hidden;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            border-radius: 10px;
+            font-size: 24px;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Front */
+        .card-front {
+            background: rgb(255, 255, 255);
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        /* Back */
+        .card-back {
+            background: #790202;
+            color: white;
+            transform: rotateY(180deg);
+            font-family:'Segoe UI', Tahoma, Geneva, Verdana, sans-serif
+            font-size: 40px;
+            font-weight: bold;
+        }
+        /* buttons */
+        #nextButton {
+            margin-top: 20px;
+            margin-left: 150px;
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #backButton {
+            margin-top: -46px;
+            margin-left: -200px;
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #shuffle {
+            margin-top: 20px;
+            margin-left: 0px;
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        #counter {
+            margin-top: 15px;
+            color: #ffffff;
+        }
+    </style>
+    <img src = "https://cdn.phototourl.com/free/2026-08-30-f2511734-1308-40bc-81e4-b9690a1187b1.png"
+    width = 300px;
+    style = "position:absolute; left: 600px; top:50px;"
+</head>
+<body>
+    <!-- CARD -->
+    <div class="card-container">
+        <div class="card" id="card">
+            <div class="card-front" id="question">
+                Year
+            </div>
+            <div class="card-back" id="answer">
+                Driver
+            </div>
+        </div>
+    </div>
+
+
+    <!-- BUTTON -->
+    <button id="nextButton">
+        Next Card 
+    </button>
+
+    <button id="backButton">
+        Previous Card
+    </button>
+
+    <button id="shuffle">
+        Shuffle
+    </button>
+
+    <div id="counter">
+        Card 1 of 75
+    </div>
+
+    <script>
+
+        const cards = [
+    ["1950","Giuseppe Farina"],
+    ["1951", "Juan Manuel Fangio"],
+    ["1952", "Alberto Ascari"],
+    ["1953", "Alberto Ascari"],
+    ["1954", "Juan Manuel Fangio"],
+    ["1955", "Juan Manuel Fangio" ],
+    ["1956", "Juan Manuel Fangio"],
+    ["1957", "Juan Manuel Fangio"],
+    ["1958", "Mike Hawthorn"],
+    ["1959", "Jack brabham"],
+    ["1960", "Jack brabham"],
+    ["1961", "Phil Hill"],
+    ["1962", "Graham Hill"],
+    ["1963", "Jim Clark"],
+    ["1964", "John Surtees"],
+    ["1965", "Jim Clark"],
+    ["1966", "Jack brabham"],
+    ["1967", "Jack brabham"],
+    ["1968", "Denny Hulme"],
+    ["1968", "Graham Hill"],
+    ["1969", "Jackie Stewart"],
+    ["1970", "Jochen Rindt"],
+    ["1971", "Jackie Stewart"],
+    ["1972", "Emerson Fittipaldi"],
+    ["1973", "Jackie Stewart"],
+    ["1974", "Emerson Fittipaldi"],
+    ["1975", "Nikki Lauda"],
+    ["1976", "James Hunt"],
+    ["1977", "Nikki Lauda"],
+    ["1978", "Mario Andretti"],
+    ["1979", "Jody Scheckter"],
+    ["1980", "Alan Jones"],
+    ["1981", "Nelson Piquet"],
+    ["1982", "Keke Rosberg"],
+    ["1983", "Nelson Piquet"],
+    ["1984", "Nikki Lauda"],
+    ["1985", "Alain Prost"],
+    ["1986", "Alain Prost"],
+    ["1987", "Nelson Piquet"],
+    ["1988", "Ayrton Senna"],
+    ["1989", "Alain Prost"],
+    ["1990", "Ayrton Senna"],
+    ["1991", "Ayrton Senna"],
+    ["1992", "Nigel Mansell"],
+    ["1993", "Alain Prost"],
+    ["1994", "Michael Schumacher"],
+    ["1995", "Michael Schumacher"],
+    ["1996", "Damon Hill"],
+    ["1997", "Jacques Villeneuve"],
+    ["1998", "Mika Hakkinen"],
+    ["1999", "Mika Hakkinen"],
+    ["2000", "Michael Schumacher"],
+    ["2001", "Michael Schumacher"],
+    ["2002", "Michael Schumacher"],
+    ["2003", "Michael Schumacher"],
+    ["2004", "Michael Schumacher"],
+    ["2005", "Fernando Alonso"],
+    ["2006", "Fernando Alonso"],
+    ["2007", "Kimi Raikkonen"],
+    ["2008", "Lewis Hamilton"],
+    ["2009", "Lewis Hamilton"],
+    ["2010", "Sebastian Vettel"],
+    ["2011", "Sebastian Vettel"],
+    ["2012", "Sebastian Vettel"],
+    ["2013", "Sebastian Vettel"],
+    ["2014", "Lewis Hamilton"],
+    ["2015", "Lewis Hamilton"],
+    ["2016", "Nico Rosberg"],
+    ["2017", "Lewis Hamilton"],
+    ["2018", "Lewis Hamilton"],
+    ["2019", "Lewis Hamilton"],
+    ["2020", "Lewis Hamilton"],
+    ["2021", "Max Verstapen"],
+    ["2022", "Max Verstapen"],
+    ["2023", "Max Verstapen"],
+    ["2024", "Max Verstapen"],
+    ["2025", "Lando Norris"],
+];
+
+        let currentCard = 0;
+
+        
+
+        const card = document.getElementById("card");
+        const question = document.getElementById("question");
+        const answer = document.getElementById("answer");
+        const nextButton = document.getElementById("nextButton");
+        const backButton = document.getElementById("backButton");
+        const shuffle = document.getElementById("shuffle");
+        const counter = document.getElementById("counter");
+        const cardBack = document.getElementById("answer");
+
+        cardBack.style.backgroundImage = `url("${cards[currentCard][2]}")`;
+
+        shuffle.addEventListener("click", function(){
+            cards.sort(() => Math.random() - 0.5)
+            currentCard = 0;
+            question.textContent = cards[currentCard][0];
+            answer.textContent = cards[currentCard][1];
+            card.classList.remove("flipped");
+            counter.textContent = "Card " + (currentCard + 1) + " of " + cards.length;
+
+        });
+       
+        backButton.addEventListener("click", function(){
+            currentCard--;
+            if(currentCard < 0){
+                currentCard = cards.length - 1;
+            }
+            question.textContent = cards[currentCard][0];
+            answer.textContent = cards[currentCard][1];
+
+            card.classList.remove("flipped");
+            counter.textContent = "Card " +(currentCard + 1 ) + " of " + cards.length;
+        });
+        
+        card.addEventListener("click", function() {
+            card.classList.toggle("flipped");
+        });
+
+        nextButton.addEventListener("click", function() {
+            currentCard++;
+            if (currentCard >= cards.length) {
+                currentCard = 0;
+            }
+
+            question.textContent = cards[currentCard][0];
+            answer.textContent = cards[currentCard][1];
+            card.classList.remove("flipped");
+            counter.textContent =
+                "Card " + (currentCard + 1) +
+                " of " + cards.length;
+        });
+
+    </script>
+</body>
+</html>
